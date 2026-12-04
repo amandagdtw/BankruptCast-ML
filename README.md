@@ -175,8 +175,6 @@ The reported results are based on the November 2026 data snapshot. Recollecting 
 
 ## Project Reports
 
-The complete methodology, statistical analysis, results, and discussion are available in the project reports.
+The complete methodology, statistical analysis, results, and discussion are available in the project report.
 
-- [Project Proposal](reports/project_proposal.docx)
-- [Progress Report](reports/progress_report.pdf)
 - [Final Report](reports/final_report.pdf)
