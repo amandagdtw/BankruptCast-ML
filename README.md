@@ -1,180 +1,163 @@
+# BankruptCast-ML
 
-# Predicting Corporate Bankruptcy
+**Predicting corporate bankruptcy from public financial, market, and macroeconomic data**
 
-*An early-warning approach using public financial, market, and macroeconomic data*
+Final project for STAT/DSAI 6060 (Python for Data Science), Utah State University, Fall 2026.
+Authors: Shalu and Amanda.
 
-**STAT/DSAI 6060 | Utah State University | Fall 2026**
+---
 
-**Authors:** Shalu Shalu and Thamali Amanda Gamlath Dissanayakalage
+## Overview
 
-## Project Overview
+This project predicts whether a U.S. public company will file for bankruptcy within roughly one
+year, using only **free, public data**. It covers the full data-science pipeline in Python:
 
-Can publicly available financial data help identify companies at risk of bankruptcy before they fail?
+1. **Data collection**: SEC EDGAR APIs, Yahoo Finance and FRED (`collect_data.py`)
+2. **Data wrangling**: building a clean firm-year panel (`02_wrangling.ipynb`)
+3. **Exploratory analysis**: distributions, correlations, PCA and PHATE (`03_eda.ipynb`)
+4. **Modeling**: logistic regression, random forest and gradient boosting against the Altman
+   Z-score benchmark (`04_modeling.ipynb`)
 
-This project develops machine learning models to predict corporate bankruptcy among U.S. public companies within approximately one year. Using financial statements, market information, and macroeconomic indicators, we investigate the predictive contribution of different types of information and compare machine learning models with the traditional Altman Z-score.
+**Research question:** how much predictive power do accounting ratios, market value and
+macroeconomic conditions each contribute, and which signals matter most?
 
-| Study Period | Companies | Firm-years | Bankruptcy Events |
-| :---: | ---: | ---: | ---: |
-| 2010–2024 | 9,557 | 67,397 | 592 (0.88%) |
+## Key results
 
-## Data Sources
+The panel has 67,397 firm-years from 9,557 firms (fiscal years 2010–2024), with 592 bankruptcies
+(0.88%). Models are trained on 2010–2019 and tested on 2020–2024, which they never saw during
+training. The test years contain 194 bankruptcies, a 0.84% base rate.
 
-All data were collected from publicly available sources.
+| Model (test years 2020–2024) | ROC-AUC | PR-AUC | Bankruptcies in top 10% of risk |
+|---|---|---|---|
+| Altman Z-score (benchmark) | 0.756 | 0.028 | 40% |
+| Logistic regression | 0.890 | 0.074 | 68% |
+| Random forest | 0.865 | 0.107 | 58% |
+| **Gradient boosting** | **0.894** | **0.130** | **68%** |
 
-| Source | Description |
-| --- | --- |
-| [SEC EDGAR](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) | Financial statements, company information, public float, and bankruptcy filings |
-| [Yahoo Finance](https://finance.yahoo.com/) | Historical stock prices and trading volume |
-| [FRED](https://fred.stlouisfed.org/) | 13 macroeconomic indicators, including interest rates, credit spreads, and unemployment |
+*Models use accounting ratios, public float and macro features (feature set 3).*
 
-The processed dataset contains one observation per company and fiscal year, with financial ratios, market features, macroeconomic indicators, and a binary bankruptcy outcome.
+- Every model beats the Altman Z-score in every test year. A firm-level bootstrap shows that
+  gradient boosting catches **28 percentage points more** of the bankruptcies in its top 10% than
+  the Z-score does (95% CI: 19–37 points).
+- **Accounting ratios** carry most of the signal, and **market value** (the SEC-reported public
+  float) adds a statistically significant improvement. **Macroeconomic variables add no measurable
+  value.**
+- The most important features are firm size, market value relative to liabilities, profitability
+  (EBIT/assets, net income/assets), leverage and working capital.
+- The models rank firms reliably, but their probability estimates need recalibration when the
+  overall bankruptcy rate changes over time.
 
-## Repository Structure
+Full details are in the final report.
 
-```text
-.
-├── notebooks/
-│   ├── 01_collect_data.py
-│   ├── 02_wrangling.ipynb
-│   ├── 03_eda.ipynb
-│   └── 04_modeling.ipynb
-│
+## Repository structure
+
+```
+BankruptCast-ML/
+├── README.md
+├── requirements.txt         # Python packages
+├── collect_data.py          # Step 1: downloads all raw data from public APIs
+├── 02_wrangling.ipynb       # Step 2: cleans and builds the firm-year panel
+├── 03_eda.ipynb             # Step 3: exploratory data analysis
+├── 04_modeling.ipynb        # Step 4: models, evaluation, interpretation
 ├── data/
-│   ├── raw/
-│   └── processed/
-│
-├── figures/
-├── results/
-├── reports/
-│
-├── requirements.txt
-├── .gitignore
-└── README.md
+│   ├── README.md            # how to rebuild the data (data files are not stored here)
+│   ├── sample_selection.csv # observations remaining after each cleaning step
+│   └── data_dictionary.csv  # variables in the final panel
+├── figures/                 # all figures produced by the notebooks
+└── results/                 # model results (CSV): test metrics, bootstrap, importance
 ```
 
-| Directory | Contents |
-| --- | --- |
-| `notebooks/` | Data collection and analysis code |
-| `data/raw/` | Original data collected from public sources |
-| `data/processed/` | Cleaned, analysis-ready datasets |
-| `figures/` | Exploratory and model evaluation visualizations |
-| `results/` | Numerical results and model performance summaries |
-| `reports/` | Project proposal, progress report, and final report |
+## Data sources
 
-## Analysis Workflow
+| Source | What we use | Access |
+|---|---|---|
+| [SEC EDGAR XBRL frames API](https://www.sec.gov/search-filings/edgar-application-programming-interfaces) | 24 financial statement items and public float for all SEC filers | free, no key |
+| [SEC EDGAR full-text search](https://www.sec.gov/edgar/search/) | 8-K filings reporting Item 1.03 "Bankruptcy or Receivership" (the labels) | free, no key |
+| SEC EDGAR submissions API | Industry (SIC) codes and tickers | free, no key |
+| [Yahoo Finance](https://finance.yahoo.com/) via [yfinance](https://github.com/ranaroussi/yfinance) | Daily stock prices and volume | free, no key |
+| [FRED](https://fred.stlouisfed.org/) | 13 macro series: credit spreads, yield curve, unemployment, VIX, and more | free, no key |
 
-### 01. Data Collection
+The data files are **not included** because they are large (several hundred MB), but they can be
+rebuilt exactly with the steps below.
 
-[01_collect_data.py](notebooks/01_collect_data.py)
+## How to reproduce
 
-- Retrieve financial statements and bankruptcy filings from SEC EDGAR.
-- Collect company information and historical stock prices.
-- Download macroeconomic time series from FRED.
-
-### 02. Data Wrangling and Feature Engineering
-
-[02_wrangling.ipynb](notebooks/02_wrangling.ipynb)
-
-- Clean, reshape, and integrate data from multiple sources.
-- Align financial statements with fiscal-year dates.
-- Construct bankruptcy labels and apply sample restrictions.
-- Engineer financial ratios, market features, and macroeconomic indicators.
-- Generate the analysis-ready firm-year panel.
-
-### 03. Exploratory Data Analysis
-
-[03_eda.ipynb](notebooks/03_eda.ipynb)
-
-- Examine bankruptcy patterns across years and industries.
-- Compare financial characteristics of bankrupt and non-bankrupt firms.
-- Investigate missing values, correlations, and nonlinear relationships.
-- Explore the structure of the data using PCA and PHATE.
-
-### 04. Predictive Modeling and Evaluation
-
-[04_modeling.ipynb](notebooks/04_modeling.ipynb)
-
-The following models are evaluated against the traditional Altman Z-score benchmark:
-
-- Logistic Regression
-- Random Forest
-- Histogram-based Gradient Boosting
-
-Models are compared using different combinations of accounting, market, and macroeconomic features.
-
-To preserve the temporal structure of the data, the following chronological split is used:
-
-| Dataset | Fiscal Years | Firm-years |
-| --- | --- | ---: |
-| Training | 2010–2017 | 35,988 |
-| Validation | 2018–2019 | 8,294 |
-| Testing | 2020–2024 | 23,115 |
-
-Hyperparameters are selected using the validation set. The models are then refitted using data from 2010–2019 and evaluated on the held-out test period.
-
-Model performance is assessed using ROC-AUC, PR-AUC, top-10% bankruptcy capture, and firm-level bootstrap confidence intervals. Permutation importance and SHAP are used for model interpretation.
-
-## Key Results
-
-The following results compare models using accounting features and public float against the Altman Z-score benchmark.
-
-| Model | ROC-AUC | PR-AUC | Top-10% Capture |
-| --- | ---: | ---: | ---: |
-| Altman Z-score | 0.756 | 0.028 | 40% |
-| Logistic Regression | 0.868 | 0.072 | 65% |
-| Random Forest | 0.885 | 0.114 | 68% |
-| **Gradient Boosting** | **0.902** | **0.123** | **69%** |
-
-![Model Performance](figures/m1_test_metrics.png)
-
-### Main Findings
-
-- Machine learning models substantially outperform the traditional Altman Z-score.
-- Accounting ratios provide most of the predictive information.
-- SEC-reported public float significantly improves predictive performance.
-- Macroeconomic indicators provide no consistent additional improvement.
-- Gradient boosting using accounting ratios and public float identifies approximately 69% of bankruptcies among the highest-risk 10% of firm-years.
-
-Limited historical stock-price coverage for bankrupt firms and changes in bankruptcy rates remain important limitations.
-
-## Getting Started
-
-### Install Dependencies
-
-Run the following command from the repository root:
+**1. Install packages** (Python 3.10 or newer):
 
 ```bash
 pip install -r requirements.txt
+# or, with uv:
+uv pip install -r requirements.txt
 ```
 
-### Collect Raw Data
+**2. Download the raw data.** This takes about 1–2 hours, mostly waiting on the SEC's rate limit.
+The SEC requires a User-Agent with your name and e-mail:
 
 ```bash
-python notebooks/01_collect_data.py all --user-agent "Your Name your.email@example.com"
+python collect_data.py all --user-agent "Your Name your.email@example.com"
 ```
 
-The collected data will be saved in `data/raw/`.
-
-### Run the Analysis
-
-Open Jupyter Notebook or JupyterLab:
+This creates `data/raw/`. Every response is cached, so if the download is interrupted, run the
+same command again and it resumes where it stopped. To try it on a small sample first:
 
 ```bash
-jupyter lab
+python collect_data.py sec-frames --user-agent "..."
+python collect_data.py labels     --user-agent "..."
+python collect_data.py firms      --user-agent "..." --max-firms 100
+python collect_data.py prices     --user-agent "..." --max-firms 100
+python collect_data.py fred
 ```
 
-Execute the notebooks in the following order:
+**3. Run the notebooks in order:**
 
-1. `02_wrangling.ipynb`
-2. `03_eda.ipynb`
-3. `04_modeling.ipynb`
+| Notebook | Output | Run time |
+|---|---|---|
+| `02_wrangling.ipynb` | `data/processed/panel.parquet`, `sample_selection.csv`, `data_dictionary.csv` | ~2–5 min |
+| `03_eda.ipynb` | figures in `figures/` | ~2–5 min |
+| `04_modeling.ipynb` | result tables in `results/`, figures in `figures/` | ~10–20 min |
 
-If the processed datasets are already available, the exploratory analysis and modeling notebooks can be executed directly.
+The notebooks work whether they sit in the project root or in a `notebooks/` subfolder.
 
-The reported results are based on the November 2026 data snapshot. Recollecting data from the original sources may produce slightly different results.
+## Methods in brief
 
-## Project Reports
+- **Unit of analysis:** a firm-year, meaning one company's annual financial statements.
+- **Label:** `y = 1` if the firm files an 8-K reporting bankruptcy (Item 1.03) within 12 months
+  after its annual report becomes public. The report is assumed public 90 days after fiscal-year
+  end, so the window is up to 455 days for a firm's last report.
+- **Features:**
+  - 17 financial ratios from Altman (1968) and Ohlson (1980), covering leverage, profitability,
+    liquidity, cash flow, size and public float;
+  - 13 macroeconomic features;
+  - 4 stock-market features, used only for the subsample of firms with price data.
+- **Out-of-time validation:** train on 2010–2017, tune hyperparameters on 2018–2019, and test once
+  on 2020–2024.
+- **Class imbalance:** class-weighted models, evaluated with PR-AUC and top-decile capture rather
+  than accuracy.
+- **Uncertainty:** a firm-level (cluster) bootstrap with 1,000 resamples.
+- **Interpretation:** logistic-regression coefficients, permutation importance and SHAP values.
 
-The complete methodology, statistical analysis, results, and discussion are available in the project report.
+## Limitations
 
-- [Final Report](reports/final_report.pdf)
+- Labels capture **formal bankruptcy filings** only. Firms that delist or dissolve without filing
+  are not counted.
+- The actual 10-K filing date is not available in the SEC frames data, so a 90-day lag is assumed.
+- XBRL data start in 2009–2011, so the sample covers about one credit cycle.
+- Yahoo Finance lacks most delisted stocks: only 64 of the 592 bankruptcies have price data. Stock
+  features could therefore be tested only on a small subsample.
+
+## Main packages
+
+pandas, NumPy, requests, yfinance, scikit-learn, SciPy, Matplotlib, PHATE, SHAP.
+
+## References
+
+- Altman, E. I. (1968). Financial ratios, discriminant analysis and the prediction of corporate
+  bankruptcy. *Journal of Finance*, 23(4), 589–609.
+- Ohlson, J. A. (1980). Financial ratios and the probabilistic prediction of bankruptcy.
+  *Journal of Accounting Research*, 18(1), 109–131.
+- Shumway, T. (2001). Forecasting bankruptcy more accurately: A simple hazard model.
+  *Journal of Business*, 74(1), 101–124.
+- Moon, K. R., et al. (2019). Visualizing structure and transitions in high-dimensional
+  biological data. *Nature Biotechnology*, 37, 1482–1492.
+- Lundberg, S. M., & Lee, S.-I. (2017). A unified approach to interpreting model predictions.
+  *NeurIPS*, 30.
