@@ -2,13 +2,15 @@
 
 **Predicting corporate bankruptcy from public financial, market, and macroeconomic data**
 
-Final project for STAT/DSAI 6060 (Python for Data Science), Utah State University, Fall 2026.
-Authors: Shalu and Amanda.
+**STAT/DSAI 6060 — Python for Data Science**  
+Utah State University | Fall 2026
+
+**Authors:** Shalu Shalu and Amanda Gamlath
 
 ---
 
 ## Overview
-
+Corporate bankruptcy prediction plays an important role in financial risk assessment and early identification of financially distressed companies.
 This project predicts whether a U.S. public company will file for bankruptcy within roughly one
 year, using only **free, public data**. It covers the full data-science pipeline in Python:
 
@@ -145,9 +147,20 @@ The notebooks work whether they sit in the project root or in a `notebooks/` sub
 - Yahoo Finance lacks most delisted stocks: only 64 of the 592 bankruptcies have price data. Stock
   features could therefore be tested only on a small subsample.
 
-## Main packages
+## Future Work
 
-pandas, NumPy, requests, yfinance, scikit-learn, SciPy, Matplotlib, PHATE, SHAP.
+Potential directions for extending this project include:
+
+- **Rolling-window validation:** Evaluate model performance across multiple time periods to assess temporal stability.
+- **Time-varying probability calibration:** Adjust predicted probabilities to account for changes in bankruptcy rates over time.
+- **Textual features from SEC filings:** Incorporate information from risk disclosures and auditor reports to capture additional signals of financial distress.
+- **Broader definitions of corporate distress:** Extend the outcome beyond formal bankruptcy filings to include financial distress and performance-related delistings.
+  
+## Main Packages
+
+pandas, NumPy, requests, yfinance, scikit-learn, SciPy, Matplotlib, PHATE, SHAP, and PyArrow.
+
+See [requirements.txt](requirements.txt) for the complete list of dependencies.
 
 ## References
 
