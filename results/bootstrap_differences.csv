@@ -1,0 +1,13 @@
+comparison,metric,difference,low_95,high_95,share_of_samples_>0
+2 + Public float | Gradient boosting  minus  1 Accounting | Gradient boosting,ROC_AUC,0.018768634714395493,0.009068940184889218,0.0299182755805163,1.0
+2 + Public float | Gradient boosting  minus  1 Accounting | Gradient boosting,PR_AUC,0.020237758513332704,0.0037757089971342697,0.0428293485516337,0.993
+2 + Public float | Gradient boosting  minus  1 Accounting | Gradient boosting,top10_capture,0.04123711340206182,-0.005155306874632748,0.08696840104537899,0.954
+3 + Macro | Gradient boosting  minus  2 + Public float | Gradient boosting,ROC_AUC,-0.007817978111280488,-0.014067327489704165,-0.0018983234523961973,0.004
+3 + Macro | Gradient boosting  minus  2 + Public float | Gradient boosting,PR_AUC,0.006150489222849817,-0.010269196849434567,0.02181531997881518,0.726
+3 + Macro | Gradient boosting  minus  2 + Public float | Gradient boosting,top10_capture,-0.005154639175257714,-0.052631578947368474,0.03370786516853941,0.282
+3 + Macro | Gradient boosting  minus  3 + Macro | Logistic regression,ROC_AUC,0.0042166347251901826,-0.012787421064049342,0.021184403170362385,0.685
+3 + Macro | Gradient boosting  minus  3 + Macro | Logistic regression,PR_AUC,0.05572167381816495,0.022304640123563573,0.10288535763617197,0.999
+3 + Macro | Gradient boosting  minus  3 + Macro | Logistic regression,top10_capture,0.005154639175257714,-0.05970352044127196,0.07332240422995173,0.508
+3 + Macro | Gradient boosting  minus  Altman Z (benchmark),ROC_AUC,0.13766401584645072,0.10182834831223911,0.1746997345273417,1.0
+3 + Macro | Gradient boosting  minus  Altman Z (benchmark),PR_AUC,0.10135562655914356,0.062497609376122365,0.1541680963902003,1.0
+3 + Macro | Gradient boosting  minus  Altman Z (benchmark),top10_capture,0.2835051546391753,0.18640051409751787,0.37390202702702696,1.0
